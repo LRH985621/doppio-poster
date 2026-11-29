@@ -1,0 +1,132 @@
+```python
+from PIL import Image, ImageDraw, ImageFont
+
+WIDTH, HEIGHT = 1200, 675
+BACKGROUND = "#F7F3EC"
+PURPLE = "#3B2C56"
+ORANGE = "#F0664A"
+PEACH = "#F4A47E"
+CREAM = "#F3EEE9"
+MUTED_PURPLE = "#5A4A73"
+
+FONT_PATH = "/home/hatch/workspace/makefun/doppio-poster/fonts/Outfit-Variable.ttf"
+OUTPUT_PATH = "/home/hatch/workspace/makefun/doppio-poster/poster.png"
+
+
+def load_font(size, weight=700):
+    font = ImageFont.truetype(FONT_PATH, size)
+    font.set_variation_by_axes([weight])
+    return font
+
+
+def draw_logo(image):
+    """Draw the specified two-circle mark and Outfit wordmark at 2.2x scale."""
+    scale = 2.2
+    x, y = 56, 44
+    mark_size = round(88 * scale)
+
+    purple_circle = Image.new("L", (mark_size, mark_size), 0)
+    orange_circle = Image.new("L", (mark_size, mark_size), 0)
+    circle_draw = ImageDraw.Draw(purple_circle)
+    circle_draw.ellipse(
+        (round(16 * scale), round(20 * scale),
+         round(68 * scale), round(72 * scale)),
+        fill=255,
+    )
+    circle_draw = ImageDraw.Draw(orange_circle)
+    circle_draw.ellipse(
+        (round(40 * scale), round(36 * scale),
+         round(84 * scale), round(80 * scale)),
+        fill=255,
+    )
+
+    intersection = Image.new("L", (mark_size, mark_size), 0)
+    intersection.paste(purple_circle)
+    intersection_draw = ImageDraw.Draw(intersection)
+    intersection_draw.bitmap((0, 0), orange_circle, fill=0)
+    # Multiply the circle masks to retain only their geometric intersection.
+    intersection = Image.eval(
+        Image.frombytes(
+            "L",
+            (mark_size, mark_size),
+            bytes(
+                (a * b + 127) // 255
+                for a, b in zip(purple_circle.tobytes(), orange_circle.tobytes())
+            ),
+        ),
+        lambda value: value,
+    )
+
+    mark = Image.new("RGB", (mark_size, mark_size), BACKGROUND)
+    mark_draw = ImageDraw.Draw(mark)
+    mark_draw.bitmap((0, 0), purple_circle, fill=PURPLE)
+    mark_draw.bitmap((0, 0), orange_circle, fill=ORANGE)
+    mark_draw.bitmap((0, 0), intersection, fill=PEACH)
+    image.paste(mark, (x, y))
+
+    draw = ImageDraw.Draw(image)
+    word_font = load_font(round(50 * scale), 700)
+    baseline_y = y + round(68 * scale)
+    text_x = x + round(100 * scale)
+    for text, color in (("Dop", PURPLE), ("p", ORANGE), ("io", PURPLE)):
+        draw.text((text_x, baseline_y), text, font=word_font, fill=color, anchor="ls")
+        text_x += draw.textlength(text, font=word_font)
+
+
+def draw_centered_text(draw, text, y, font, color):
+    width = draw.textlength(text, font=font)
+    x = (WIDTH - width) / 2
+    draw.text((x, y), text, font=font, fill=color)
+
+
+def main():
+    image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
+    draw_logo(image)
+    draw = ImageDraw.Draw(image)
+
+    headline_font = load_font(64, 700)
+    draw.text((56, 186), "Your meeting notes,", font=headline_font, fill=PURPLE)
+    draw.text((56, 258), "in 60+ languages.", font=headline_font, fill=PURPLE)
+
+    subline_font = load_font(28, 700)
+    draw.text(
+        (56, 347),
+        "Bangla + English, even mid-sentence. No bot joins. Audio is never kept.",
+        font=subline_font,
+        fill=MUTED_PURPLE,
+    )
+
+    bullet_font = load_font(26, 700)
+    bullet_rows = [
+        "Summary + action items right after the meeting",
+        "Speaker labels on every line",
+        "Ask Doppio — answers with timestamps",
+    ]
+    for y, text in zip((406, 448, 490), bullet_rows):
+        draw.text((58, y), "✓", font=bullet_font, fill=ORANGE)
+        draw.text((94, y), text, font=bullet_font, fill=PURPLE)
+
+    draw.rectangle((0, 560, WIDTH, HEIGHT), fill=PURPLE)
+    cta_font = load_font(30, 700)
+    detail_font = load_font(22, 700)
+    draw_centered_text(
+        draw,
+        "Try free: heydoppio.com/?ref=makefun",
+        578,
+        cta_font,
+        CREAM,
+    )
+    draw_centered_text(
+        draw,
+        "2 hours a month, no card  ·  @heydoppio",
+        625,
+        detail_font,
+        PEACH,
+    )
+
+    image.save(OUTPUT_PATH, format="PNG", optimize=False)
+
+
+if __name__ == "__main__":
+    main()
+```

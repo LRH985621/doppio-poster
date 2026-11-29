@@ -1,0 +1,35 @@
+You are writing a single Python script that draws a poster with Pillow. Reply with ONLY the complete Python code in one ```python block, no explanation, no markdown outside the block.
+
+TASK: poster for Doppio (AI meeting note taker), 1200x675 px, for posting on X.
+
+FACTS — use ONLY these, invent nothing else:
+- AI note taker for meetings, classes and calls.
+- Transcribes and summarises in 60+ languages, even when people switch languages mid-sentence (e.g. Bangla + English).
+- No bot needed / no bot joins the call.
+- Audio isn't kept: live recordings are transcribed as they stream and never stored.
+- Summary and action items right after the meeting, speaker labels, Ask Doppio with timestamped answers.
+- Free: 2 hours a month, no card.
+- Try free: heydoppio.com/?ref=makefun, handle @heydoppio.
+
+DESIGN:
+- Canvas 1200x675, background cream #F7F3EC.
+- Colours: dark purple #3B2C56, orange #F0664A, peach #F4A47E, cream #F3EEE9.
+- Top-left: the official Doppio logo, drawn EXACTLY from this SVG geometry (viewBox 0 0 330 100), scaled 2.2x, at position (56, 44):
+  circle centre (42,46) r26 fill #3B2C56; circle centre (62,58) r22 fill #F0664A; the overlap (intersection) of the two circles fill #F4A47E; text "Dop" in #3B2C56, "p" in #F0664A, "io" in #3B2C56, font Outfit weight 700, size 50 at x=100, baseline y=68.
+  Implement the overlap with a mask: intersection of the two circles.
+- Headline (Outfit 700, dark purple, ~64px, left-aligned at x=56): "Your meeting notes," / "in 60+ languages."
+- Subline (~28px, dark purple, 80% opacity feel via a slightly muted purple #5A4A73): "Bangla + English, even mid-sentence. No bot joins. Audio is never kept."
+- Three bullet rows (~26px), each starting with an orange checkmark "✓" in #F0664A:
+  "Summary + action items right after the meeting"
+  "Speaker labels on every line"
+  "Ask Doppio — answers with timestamps"
+- Bottom CTA band: full-width rectangle, dark purple #3B2C56, from y=560 to 675. Cream text #F3EEE9 inside, ~30px: "Try free: heydoppio.com/?ref=makefun" on one line, and below it smaller (~22px, peach #F4A47E): "2 hours a month, no card  ·  @heydoppio".
+- Make sure no text overflows the canvas or overlaps other elements. Leave generous margins.
+
+CODE RULES (hard):
+- Pillow only. No network, no subprocess, no eval, no os.system, no random, no timestamps, no reading/writing outside the script's own directory.
+- Font file: /home/hatch/workspace/makefun/doppio-poster/fonts/Outfit-Variable.ttf — load with ImageFont.truetype and set weight 700 via set_variation_by_axes([700]).
+- Draw with ImageDraw on an RGB image; save deterministic output to /home/hatch/workspace/makefun/doppio-poster/poster.png (PNG, no metadata that varies between runs).
+- The script must run as: python3 draw_poster.py (paths absolute as given).
+- Use textbbox/textlength to measure text; centre the CTA band text horizontally; keep every line inside the canvas.
+- Include a small helper to draw the logo exactly as specified, with the intersection mask done properly.
